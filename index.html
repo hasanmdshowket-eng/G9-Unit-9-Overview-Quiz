@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Science: Space Technology & Astronomy</title>
+    <style>
+        /* --- THEME & COLORS --- */
+        :root {
+            --space-dark: #070B19;
+            --space-blue: #1A237E;
+            --space-light: #3F51B5;
+            --star-gold: #FFD54F;
+            --accent-red: #E53935;
+            --paper-white: #F8F9FA;
+            --text-main: #212121;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: radial-gradient(circle at center, var(--space-blue) 0%, var(--space-dark) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT CONTAINERS --- */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            background: var(--paper-white);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .left-panel {
+            flex: 3;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            border-right: 5px solid var(--star-gold);
+            overflow-y: auto;
+            position: relative;
+            background: #ffffff;
+        }
+
+        .right-panel {
+            flex: 1.5;
+            background: #E8EAF6;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #C5CAE9;
+            overflow-y: auto;
+        }
+
+        /* --- WELCOME SCREEN --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--space-dark), var(--space-blue));
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .setup-card {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            color: var(--text-main);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            max-width: 550px;
+            width: 90%;
+            border: 5px double var(--space-light);
+        }
+
+        .setup-card h1 { color: var(--space-blue); margin-bottom: 5px; font-size: 2.2rem; }
+        .setup-card h3 { color: #555; margin-top: 0; font-style: italic; }
+
+        .input-group { margin: 20px 0; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--space-blue); font-size: 1.1rem; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 12px; 
+            font-family: 'Times New Roman', serif; font-size: 1.1rem; 
+            border: 2px solid #ccc; border-radius: 4px; box-sizing: border-box;
+        }
+
+        .btn {
+            background: var(--space-blue);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-family: 'Times New Roman', serif;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .btn:hover { background: var(--space-light); transform: translateY(-2px); }
+
+        /* --- EXAM UI (LEFT PANEL) --- */
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            background: #F5F5F5;
+            padding: 15px 25px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #E0E0E0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .time-critical { color: var(--accent-red); animation: flash 1s infinite; }
+        @keyframes flash { 50% { opacity: 0.4; } }
+
+        .q-meta {
+            font-size: 1.1rem;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--star-gold);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .q-text { font-size: 1.6rem; line-height: 1.5; margin-bottom: 30px; color: #000; }
+
+        /* Options */
+        .mcq-grid { display: grid; gap: 15px; }
+        .mcq-btn {
+            text-align: left;
+            padding: 18px 25px;
+            background: white;
+            border: 2px solid #B0BEC5;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        .mcq-btn:hover { border-color: var(--space-light); background: #E8EAF6; }
+        .mcq-btn.selected { background: var(--space-blue); color: white; border-color: var(--space-blue); }
+
+        .text-input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.5rem;
+            border: 2px solid var(--space-light);
+            font-family: 'Times New Roman', serif;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .nav-footer { margin-top: auto; display: flex; justify-content: flex-end; padding-top: 30px; }
+
+        /* --- VISUALS (RIGHT PANEL) --- */
+        .visual-title {
+            color: var(--space-blue);
+            text-align: center;
+            border-bottom: 3px double var(--space-blue);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        
+        .visual-box {
+            background: white;
+            border: 1px solid #CFD8DC;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        /* --- REPORT SCREEN --- */
+        #report-screen {
+            display: none;
+            flex-direction: column;
+            padding: 50px;
+            overflow-y: auto;
+            background: white;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .report-header { text-align: center; border-bottom: 4px solid var(--space-blue); padding-bottom: 20px; margin-bottom: 30px; }
+        .score-display { font-size: 5rem; font-weight: bold; color: var(--space-blue); text-align: center; margin: 20px 0; }
+        
+        .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px; }
+        .feedback-card { border: 1px solid #ccc; padding: 25px; border-radius: 8px; background: #fafafa; }
+        .feedback-card h3 { color: var(--space-blue); border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .strength-list { color: #2E7D32; font-size: 1.1rem; }
+        .weakness-list { color: #C62828; font-size: 1.1rem; }
+
+        .detail-table { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
+        .detail-table th { background: var(--space-blue); color: white; padding: 12px; text-align: left; }
+        .detail-table td { border: 1px solid #ddd; padding: 12px; }
+        .row-correct { background-color: #E8F5E9; }
+        .row-incorrect { background-color: #FFEBEE; }
+
+        /* VISUAL RECREATIONS (CSS) */
+        .moon-phase {
+            width: 120px; height: 120px; border-radius: 50%; border: 2px solid #333; margin: 0 auto 15px;
+            background: linear-gradient(90deg, #333 50%, #f0f0f0 50%); /* First Quarter */
+        }
+        .moon-phase.third { background: linear-gradient(90deg, #f0f0f0 50%, #333 50%); } /* Third Quarter */
+        
+        .graph-box { width: 100%; height: 150px; border-left: 2px solid #333; border-bottom: 2px solid #333; position: relative; margin: 20px 0; }
+        .graph-curve { position: absolute; width: 100%; height: 100%; top: 0; left: 0; overflow: hidden; }
+        .graph-curve svg { width: 100%; height: 100%; }
+
+        .telescope { margin: 0 auto; width: 150px; height: 200px; border: 2px solid #555; border-radius: 0 0 50px 50px; position: relative; background: #eceff1; }
+        .primary-mirror { position: absolute; bottom: 5px; left: 10px; right: 10px; height: 30px; background: #90caf9; border-radius: 50%; border: 2px solid #1565c0; }
+        .secondary-mirror { position: absolute; top: 60px; left: 50%; width: 40px; height: 5px; background: #90caf9; transform: rotate(45deg); border: 1px solid #1565c0; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SETUP SCREEN -->
+    <div id="welcome-screen">
+        <div class="setup-card">
+            <h1>Grade 9 Science Exam</h1>
+            <h3>The Sun-Earth-Moon System & Space Technology</h3>
+            <p><strong>Bilingual Program (หลักสูตรสองภาษา)</strong></p>
+            
+            <div class="input-group">
+                <label>Student Name (ชื่อ-นามสกุล)</label>
+                <input type="text" id="studentName" placeholder="Enter your full name...">
+            </div>
+            
+            <div class="input-group">
+                <label>Student Number (เลขที่)</label>
+                <input type="text" id="studentID" placeholder="Enter your ID number...">
+            </div>
+
+            <div class="input-group">
+                <label>Select Examination Set (เลือกชุดข้อสอบ)</label>
+                <select id="examSet">
+                    <option value="A">Set A</option>
+                    <option value="B">Set B</option>
+                </select>
+            </div>
+
+            <div style="font-size: 0.95rem; text-align: left; background: #f0f0f0; padding: 15px; border-radius: 5px; margin-top: 20px;">
+                <strong>Exam Rules (กฎการสอบ):</strong>
+                <ul style="margin-top: 5px; padding-left: 20px;">
+                    <li>Total Time: <strong>20 Minutes</strong> (20 นาที)</li>
+                    <li>Questions will automatically advance when the timer ends. (ข้อสอบจะเปลี่ยนอัตโนมัติเมื่อหมดเวลา)</li>
+                    <li>You cannot go back to previous questions. (ไม่สามารถย้อนกลับได้)</li>
+                </ul>
+            </div>
+
+            <button class="btn" onclick="initializeExam()">Start Exam / เริ่มทำข้อสอบ</button>
+        </div>
+    </div>
+
+    <!-- MAIN EXAM UI -->
+    <div class="app-container" id="exam-ui" style="display:none;">
+        
+        <!-- Left: Question -->
+        <div class="left-panel">
+            <div class="timer-header">
+                <div>Total Time: <span id="global-timer">20:00</span></div>
+                <div style="color: var(--space-blue);">Question Time: <span id="question-timer">00:30</span></div>
+            </div>
+
+            <div id="question-render-area">
+                <!-- Injected via JS -->
+            </div>
+
+            <div class="nav-footer">
+                <button class="btn" onclick="handleNext()">Next Question / ข้อต่อไป &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Right: Visuals -->
+        <div class="right-panel">
+            <h2 class="visual-title">Reference Data<br><span style="font-size: 1rem; color: #555;">(ข้อมูลอ้างอิง)</span></h2>
+            <div id="visual-render-area">
+                <p style="text-align:center; color:#888; margin-top: 50px; font-style: italic;">Reference materials will appear here when applicable for Section 2.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REPORT SCREEN -->
+    <div id="report-screen">
+        <!-- Injected via JS -->
+    </div>
+
+<script>
+    // ==========================================
+    // EXAM DATABASE
+    // ==========================================
+
+    const datasets = {
+        'A': [
+            // Section 1: MCQs (30s)
+            { id: 1, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "Which statement best describes the cause of day and night on Earth?", options: ["Earth revolves around the Sun.", "The Moon blocks the Sun's light.", "Earth rotates on its axis.", "The Sun rotates around Earth."], correct: 2 },
+            { id: 2, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The season of Summer in the Northern Hemisphere occurs because:", options: ["Earth is closest to the Sun.", "Earth's axis is tilted toward the Sun.", "Earth's axis is tilted away from the Sun.", "The Moon blocks part of the Sun's radiation."], correct: 1 },
+            { id: 3, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "If the distance between two planets doubles, the gravitational force between them becomes:", options: ["Double the original force.", "Half the original force.", "One-fourth of the original force.", "One-third of the original force."], correct: 2 },
+            { id: 4, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The diagram shows the Sun, Earth, and the Moon in a straight line. What phenomenon is occurring?", options: ["Neap Tide", "Spring Tide", "Solar Eclipse only", "Lunar Eclipse only"], correct: 1 },
+            { id: 5, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "We always see the same side of the Moon from Earth. This is due to:", options: ["The Moon does not rotate.", "Synchronous rotation.", "The Moon’s orbit is perfectly circular.", "Gravitational locking by the Sun."], correct: 1 },
+            { id: 6, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "A rocket burns fuel to expel gas downwards. This causes the rocket to move upwards. Which law explains this?", options: ["Newton’s First Law (Inertia)", "Newton’s Second Law (F=ma)", "Newton’s Third Law (Action-Reaction)", "Law of Universal Gravitation"], correct: 2 },
+            { id: 7, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "Why does Thailand experience sunrise earlier in Ubon Ratchathani (East) than in Mae Hong Son (West)?", options: ["Due to the difference in latitude.", "Due to the difference in longitude.", "Because Ubon Ratchathani has a higher altitude.", "Because Earth rotates from East to West."], correct: 1 },
+            { id: 8, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which optical telescope uses a concave mirror as its primary optical element?", options: ["Refracting Telescope", "Reflecting Telescope", "Catadioptric Telescope", "Radio Telescope"], correct: 1 },
+            { id: 9, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "An astronaut in space turns off the rocket engines. The spacecraft continues to move forward at a constant speed. This is an example of:", options: ["Thrust", "Gravity", "Inertia", "Friction"], correct: 2 },
+            { id: 10, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "If the Moon is located between the Earth and the Sun, which phase is visible from Earth?", options: ["Full Moon", "New Moon", "First Quarter", "Third Quarter"], correct: 1 },
+            { id: 11, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The tilt of Earth's axis is approximately:", options: ["0 degrees", "23.5 degrees", "45 degrees", "90 degrees"], correct: 1 },
+            { id: 12, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which component of the Space Shuttle is designed to carry the crew and return to land like an airplane?", options: ["External Tank", "Solid Rocket Booster", "Orbiter", "Payload Bay"], correct: 2 },
+            { id: 13, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "High tides are higher than usual, and low tides are lower than usual. This happens during:", options: ["First Quarter Moon", "Third Quarter Moon", "Spring Tide", "Neap Tide"], correct: 2 },
+            { id: 14, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "The formula F = G(m1m2)/r² represents:", options: ["Newton's Second Law", "Newton's Law of Universal Gravitation", "The formula for Orbital Velocity", "The formula for Thrust"], correct: 1 },
+            { id: 15, type: 'mcq', cat: 'Space Tech', time: 30, text: "Why are reflecting telescopes generally preferred for viewing very faint, distant galaxies compared to refracting telescopes?", options: ["They are cheaper to build small.", "They avoid chromatic aberration and can be made larger.", "Lenses are too heavy for large telescopes.", "Mirrors magnify images better than lenses."], correct: 1 },
+            { id: 16, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "Earth completes one full revolution around the Sun in approximately:", options: ["24 hours", "27.3 days", "365.25 days", "1 month"], correct: 2 },
+            { id: 17, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "Look at the diagram of a rocket launch. If the Action Force is the gas expelling downwards, what is the Reaction Force?", options: ["Gravity pulling the rocket down.", "Air resistance pushing against the nose.", "Thrust pushing the rocket upwards.", "The fuel burning inside the engine."], correct: 2 },
+            { id: 18, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which artificial satellite is used by Thailand to monitor natural resources and disasters?", options: ["Hubble", "ISS", "THEOS", "GPS"], correct: 2 },
+            { id: 19, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "During a Neap Tide, the Sun and Moon are positioned at what angle relative to Earth?", options: ["0 degrees", "45 degrees", "90 degrees", "180 degrees"], correct: 2 },
+            { id: 20, type: 'mcq', cat: 'Space Tech', time: 30, text: "Manned space missions cost significantly more than unmanned probes primarily because of:", options: ["The cost of fuel.", "The need for life support systems and safety measures.", "The distance traveled.", "The speed of the spacecraft."], correct: 1 },
+            { id: 21, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The Earth rotates from:", options: ["North to South", "South to North", "East to West", "West to East"], correct: 3 },
+            { id: 22, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which part of the Space Shuttle is NOT reusable (burns up in atmosphere)?", options: ["The Orbiter", "The Solid Rocket Boosters", "The External Tank", "The Main Engines"], correct: 2 },
+            { id: 23, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "If mass m1 doubles and mass m2 stays the same, the gravitational force will:", options: ["Stay the same", "Double", "Quadruple", "Halve"], correct: 1 },
+            { id: 24, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The Moon does not produce its own light. We see the Moon because:", options: ["It reflects sunlight.", "It emits thermal radiation.", "It reflects Earth light.", "It is a burning star."], correct: 0 },
+            { id: 25, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "Based on the physics of inertia, a satellite in orbit will:", options: ["Eventually stop if no fuel is used.", "Fall to Earth immediately if engines stop.", "Continue in orbit without using fuel, assuming no atmospheric drag.", "Speed up over time."], correct: 2 },
+
+            // Section 2: Data (45s)
+            { id: 26, type: 'text', cat: 'Data Analysis', time: 45, visual: 'tableGravityA', text: "Based on the Inverse Square Law table, what is the value of X?", correct: ["100", "100 N"] },
+            { id: 27, type: 'text', cat: 'Data Analysis', time: 45, visual: 'moonFirstQ', text: "How many days later will the Full Moon appear?", correct: ["7", "7 days", "seven"] },
+            { id: 28, type: 'text', cat: 'Data Analysis', time: 45, visual: 'tidePeaks', text: "On which Moon Phases do these days (Day 1 & 15 peaks) correspond?", correct: ["new and full", "full and new", "new moon and full moon"] },
+            { id: 29, type: 'text', cat: 'Space Tech', time: 45, visual: 'none', text: "The Space Shuttle consists of three main parts. The large orange structure that holds liquid fuel is called the ____________.", correct: ["external tank"] },
+            { id: 30, type: 'text', cat: 'Physics & Gravity', time: 45, visual: 'none', text: "A rocket engine expels gas at a force of 5000 N downwards. According to Newton's Third Law, what is the magnitude of the upward thrust force?", correct: ["5000", "5000 n", "5,000"] },
+            { id: 31, type: 'text', cat: 'Space Tech', time: 45, visual: 'telescopeReflect', text: "This is a schematic of which type of telescope?", correct: ["reflecting", "reflector"] },
+            { id: 32, type: 'text', cat: 'Earth-Moon-Sun', time: 45, visual: 'none', text: "Earth takes 24 hours to complete one rotation (360 degrees). How many degrees does Earth rotate in 1 hour?", correct: ["15", "15 degrees"] },
+            { id: 33, type: 'text', cat: 'Earth-Moon-Sun', time: 45, visual: 'none', text: "If the Earth's axial tilt were 0 degrees instead of 23.5 degrees, how would the seasons change?", correct: ["no", "none", "no seasons"] },
+            { id: 34, type: 'text', cat: 'Space Tech', time: 45, visual: 'none', text: "The large spacecraft currently orbiting Earth that serves as a microgravity research laboratory is called the International ____________.", correct: ["space station", "iss"] },
+            { id: 35, type: 'text', cat: 'Physics & Gravity', time: 45, visual: 'none', text: "If a stable satellite slows down significantly without using thrusters, what will happen to its path? It will ____________ to Earth.", correct: ["fall", "crash", "de-orbit", "drop"] }
+        ],
+        'B': [
+            // Section 1: MCQs (30s)
+            { id: 1, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The Sun appears to rise in the East and set in the West because:", options: ["The Sun revolves around Earth.", "Earth rotates from West to East.", "Earth rotates from East to West.", "The Moon blocks the Sun."], correct: 1 },
+            { id: 2, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "Which factor is the primary cause of the four seasons on Earth?", options: ["The distance between Earth and the Sun.", "The 23.5-degree axial tilt of Earth.", "The rotation speed of Earth.", "The position of the Moon."], correct: 1 },
+            { id: 3, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "According to the Inverse Square Law, if the distance between two objects triples (3r), the gravitational force becomes:", options: ["1/3 of the original force.", "1/6 of the original force.", "1/9 of the original force.", "3 times the original force."], correct: 2 },
+            { id: 4, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "During which Moon phase do Spring Tides occur?", options: ["First Quarter only.", "New Moon and Full Moon.", "Third Quarter only.", "Crescent Moon."], correct: 1 },
+            { id: 5, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "Gravity is defined as:", options: ["A force that pushes objects apart.", "The force of attraction between any two masses.", "The energy produced by stars.", "The speed at which light travels."], correct: 1 },
+            { id: 6, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "A rocket continues moving in space after the engines are turned off. This demonstrates:", options: ["Newton’s First Law (Inertia).", "Newton’s Second Law.", "Newton’s Third Law.", "The law of gravity."], correct: 0 },
+            { id: 7, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which telescope type is best suited for observing the surface details of the Moon and bright planets?", options: ["Radio Telescope.", "Reflecting Telescope.", "Refracting Telescope.", "Space Telescope."], correct: 2 },
+            { id: 8, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "Why do astronauts float inside the International Space Station (ISS)?", options: ["There is no gravity in space.", "They are in a constant state of free fall around Earth.", "They are propelled by small jets.", "Earth's gravity does not reach that far."], correct: 1 },
+            { id: 9, type: 'mcq', cat: 'Space Tech', time: 30, text: "The component of the Space Shuttle that provides the main thrust during launch and is reusable is the:", options: ["Orbiter.", "External Tank.", "Solid Rocket Booster.", "Fuel Cell."], correct: 2 },
+            { id: 10, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "At which position is the Moon's gravitational pull on Earth's oceans the strongest, causing high tides?", options: ["Directly overhead or on the opposite side.", "At the poles.", "At a 90-degree angle to the Sun.", "Behind the Sun."], correct: 0 },
+            { id: 11, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "What causes the different phases of the Moon?", options: ["Earth's shadow falling on the Moon.", "The Moon's rotation speed.", "The changing relative positions of Sun, Earth, and Moon.", "Cloud cover on Earth."], correct: 2 },
+            { id: 12, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "How long does it take for the Moon to complete one revolution around Earth?", options: ["24 hours.", "About 1 week.", "About 1 month.", "1 year."], correct: 2 },
+            { id: 13, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "When the Northern Hemisphere is tilted away from the Sun, what season is it?", options: ["Summer.", "Winter.", "Spring.", "Autumn."], correct: 1 },
+            { id: 14, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "In the formula F = G(m1m2)/r², if the value of r increases, the value of F will:", options: ["Increase.", "Decrease.", "Stay the same.", "Double."], correct: 1 },
+            { id: 15, type: 'mcq', cat: 'Space Tech', time: 30, text: "Which statement is TRUE about the Space Shuttle External Tank?", options: ["It lands back on Earth to be reused.", "It provides oxygen for the crew.", "It stores liquid hydrogen and oxygen fuel.", "It falls into the ocean immediately after launch."], correct: 2 },
+            { id: 16, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "Earth's rotation period is approximately:", options: ["12 hours.", "24 hours.", "365 days.", "1 month."], correct: 1 },
+            { id: 17, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "During a Neap Tide, the gravitational forces of the Sun and Moon:", options: ["Combine to make strong tides.", "Cancel each other out partially.", "Have no effect.", "Stop the tides completely."], correct: 1 },
+            { id: 18, type: 'mcq', cat: 'Space Tech', time: 30, text: "A refracting telescope uses __________ to focus light.", options: ["Mirrors.", "Lenses.", "Antennas.", "Prisms."], correct: 1 },
+            { id: 19, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "If Earth rotated in the opposite direction (East to West), how would the sunrise change?", options: ["It would rise in the West.", "It would rise in the East.", "It would not rise.", "It would rise in the North."], correct: 0 },
+            { id: 20, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "The orbital path of a satellite around Earth is maintained by a balance between:", options: ["Thrust and Gravity.", "Velocity (Inertia) and Gravity.", "Air resistance and Thrust.", "Mass and Speed."], correct: 1 },
+            { id: 21, type: 'mcq', cat: 'Space Tech', time: 30, text: "Thailand uses THEOS satellite data. This is an example of:", options: ["Manned space exploration.", "Unmanned space technology.", "Deep space travel.", "Refracting optics."], correct: 1 },
+            { id: 22, type: 'mcq', cat: 'Physics & Gravity', time: 30, text: "Which Newton's Law is used to calculate the force needed to accelerate a rocket?", options: ["First Law.", "Second Law (F=ma).", "Third Law.", "Law of Gravitation."], correct: 1 },
+            { id: 23, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "The 'Dark Side of the Moon' is actually:", options: ["Always dark and cold.", "The far side, which receives sunlight but faces away from Earth.", "The side facing the Sun.", "An area of craters."], correct: 1 },
+            { id: 24, type: 'mcq', cat: 'Space Tech', time: 30, text: "Why is a reflecting telescope better for viewing faint galaxies?", options: ["It is shorter.", "It uses lenses which are clearer.", "Mirrors can be made very large to collect more light.", "It magnifies more."], correct: 2 },
+            { id: 25, type: 'mcq', cat: 'Earth-Moon-Sun', time: 30, text: "If the Moon is at a 90-degree angle to the Sun relative to Earth (First Quarter), what type of tide occurs?", options: ["Spring Tide.", "Neap Tide.", "High Tide only.", "Low Tide only."], correct: 1 },
+
+            // Section 2: Data (45s)
+            { id: 26, type: 'text', cat: 'Data Analysis', time: 45, visual: 'graphForce', text: "The graph shows a curve where Force decreases as Distance increases. What is the shape of this graph line?", correct: ["curve", "curved", "inverse"] },
+            { id: 27, type: 'text', cat: 'Physics & Gravity', time: 45, visual: 'none', text: "A satellite completes one orbit in 90 minutes. How many orbits will it complete in 24 hours?", correct: ["16", "sixteen"] },
+            { id: 28, type: 'text', cat: 'Data Analysis', time: 45, visual: 'tideNeap', text: "The chart shows the lowest difference between high and low tide on Day 7. What type of tide is this?", correct: ["neap", "neap tide"] },
+            { id: 29, type: 'text', cat: 'Earth-Moon-Sun', time: 45, visual: 'none', text: "What is the exact degree of Earth's axial tilt?", correct: ["23.5", "23.5 degrees"] },
+            { id: 30, type: 'text', cat: 'Physics & Gravity', time: 45, visual: 'none', text: "Thrust = 5000 N. Gravity = 10,000 N. Will the rocket lift off? (Yes/No)", correct: ["no"] },
+            { id: 31, type: 'text', cat: 'Data Analysis', time: 45, visual: 'moonThirdQ', text: "The diagram shows the Moon with the left half lit and the right half dark. What phase is this? ____________ Quarter.", correct: ["third", "last"] },
+            { id: 32, type: 'text', cat: 'Space Tech', time: 45, visual: 'none', text: "Which type of telescope should be used to observe a very dim nebula far away?", correct: ["reflecting", "reflector"] },
+            { id: 33, type: 'text', cat: 'Earth-Moon-Sun', time: 45, visual: 'none', text: "In Thailand, the Sun is almost overhead at noon. This is because Thailand is near which latitude line?", correct: ["equator", "the equator"] },
+            { id: 34, type: 'text', cat: 'Space Tech', time: 45, visual: 'none', text: "The 'External Tank' of the Space Shuttle is the color ____________.", correct: ["orange"] },
+            { id: 35, type: 'text', cat: 'Earth-Moon-Sun', time: 45, visual: 'none', text: "The period of 365.25 days is defined as one ____________.", correct: ["year"] }
+        ]
+    };
+
+    // VISUAL COMPONENTS (HTML/CSS)
+    const visualLibrary = {
+        'tableGravityA': `
+            <div class="visual-box">
+                <h4>Table: Gravitational Force</h4>
+                <table class="detail-table">
+                    <tr><th>Distance (r)</th><th>Force (F)</th></tr>
+                    <tr><td>100 km</td><td>400 N</td></tr>
+                    <tr style="background:#fff9c4"><td>200 km</td><td><strong>X</strong></td></tr>
+                    <tr><td>400 km</td><td>25 N</td></tr>
+                </table>
+            </div>`,
+        'moonFirstQ': `
+            <div class="visual-box">
+                <h4>Figure 1: Moon Phase Diagram</h4>
+                <div class="moon-phase"></div>
+                <p>Phase: First Quarter</p>
+            </div>`,
+        'tidePeaks': `
+            <div class="visual-box">
+                <h4>Figure 2: Tide Height (1 Month)</h4>
+                <div class="graph-box">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path d="M 0,50 Q 15,10 30,50 T 60,50 T 90,50" fill="none" stroke="#1A237E" stroke-width="2"/>
+                    </svg>
+                    <div style="position:absolute; bottom:-20px; left:15%; font-size:0.8rem;">Day 1 (Peak)</div>
+                    <div style="position:absolute; bottom:-20px; left:45%; font-size:0.8rem;">Day 15 (Peak)</div>
+                </div>
+            </div>`,
+        'telescopeReflect': `
+            <div class="visual-box">
+                <h4>Figure 3: Telescope Schematic</h4>
+                <div class="telescope">
+                    <div class="primary-mirror"></div>
+                    <div class="secondary-mirror"></div>
+                </div>
+                <p style="font-size:0.9rem; margin-top:10px;">Notice the primary mirror at the bottom.</p>
+            </div>`,
+        'graphForce': `
+            <div class="visual-box">
+                <h4>Figure 1: Force vs. Distance</h4>
+                <div class="graph-box" style="height:150px; border-left:2px solid #333; border-bottom:2px solid #333; position:relative;">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%; height:100%;">
+                        <path d="M 10,10 Q 20,80 90,90" fill="none" stroke="#1A237E" stroke-width="3"/>
+                    </svg>
+                    <div style="position:absolute; left:-15px; top:10px; font-size:0.8rem;">F</div>
+                    <div style="position:absolute; bottom:-15px; right:10px; font-size:0.8rem;">r</div>
+                </div>
+            </div>`,
+        'tideNeap': `
+            <div class="visual-box">
+                <h4>Figure 2: Tide Chart</h4>
+                <div class="graph-box">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path d="M 0,50 Q 15,10 30,50 T 60,50 T 90,50" fill="none" stroke="#ccc" stroke-width="1"/>
+                        <path d="M 0,50 Q 15,40 30,50 T 60,50" fill="none" stroke="#E53935" stroke-width="3"/>
+                    </svg>
+                    <div style="position:absolute; bottom:-20px; left:15%; font-size:0.8rem; color:red;">Day 7 (Smallest Diff)</div>
+                </div>
+            </div>`,
+        'moonThirdQ': `
+            <div class="visual-box">
+                <h4>Figure 3: Moon Phase Wheel</h4>
+                <div class="moon-phase third"></div>
+                <p>Left half lit, right half dark.</p>
+            </div>`
+    };
+
+    // ==========================================
+    // EXAM STATE
+    // ==========================================
+    let state = {
+        activeSet: [],
+        currentIndex: 0,
+        globalTime: 1200, // 20 minutes
+        questionTime: 0,
+        timerInterval: null,
+        answers: [],
+        studentName: "",
+        studentID: ""
+    };
+
+    // ==========================================
+    // LOGIC
+    // ==========================================
+
+    function initializeExam() {
+        state.studentName = document.getElementById('studentName').value.trim();
+        state.studentID = document.getElementById('studentID').value.trim();
+        const setChoice = document.getElementById('examSet').value;
+
+        if(!state.studentName || !state.studentID) {
+            alert("Please enter your Name and Student Number. \n(กรุณากรอกชื่อและเลขประจำตัว)");
+            return;
+        }
+
+        state.activeSet = datasets[setChoice];
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('exam-ui').style.display = 'flex';
+
+        state.timerInterval = setInterval(gameLoop, 1000);
+        loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+        if(index >= state.activeSet.length) {
+            finishExam();
+            return;
+        }
+
+        state.currentIndex = index;
+        const q = state.activeSet[index];
+        state.questionTime = q.time;
+        updateTimerDisplay();
+
+        // Render Visual
+        const vArea = document.getElementById('visual-render-area');
+        if(q.visual && visualLibrary[q.visual]) {
+            vArea.innerHTML = visualLibrary[q.visual];
+        } else {
+            vArea.innerHTML = `<p style="text-align:center; color:#888; margin-top: 50px; font-style: italic;">No specific visual required for this question.</p>`;
+        }
+
+        // Render Question
+        const qArea = document.getElementById('question-render-area');
+        let html = `
+            <div class="q-meta">Question ${index + 1} of ${state.activeSet.length} | Topic: ${q.cat}</div>
+            <div class="q-text">${q.text}</div>
+        `;
+
+        if(q.type === 'mcq') {
+            html += `<div class="mcq-grid">`;
+            q.options.forEach((opt, i) => {
+                html += `<div class="mcq-btn" onclick="selectOption(this, ${i})"><strong>${String.fromCharCode(65+i)}.</strong>&nbsp;&nbsp;${opt}</div>`;
+            });
+            html += `</div>`;
+        } else {
+            html += `<input type="text" id="shortAnswer" class="text-input" placeholder="Type your short answer here..." autocomplete="off">`;
+        }
+        
+        qArea.innerHTML = html;
+        document.getElementById('question-timer').classList.remove('time-critical');
+    }
+
+    function selectOption(element, index) {
+        document.querySelectorAll('.mcq-btn').forEach(btn => btn.classList.remove('selected'));
+        element.classList.add('selected');
+        state.tempAnswer = index;
+    }
+
+    function gameLoop() {
+        state.globalTime--;
+        state.questionTime--;
+
+        if(state.globalTime <= 0) {
+            finishExam();
+            return;
+        }
+
+        if(state.questionTime <= 0) {
+            handleNext();
+            return;
+        }
+
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const gm = Math.floor(state.globalTime / 60);
+        const gs = state.globalTime % 60;
+        document.getElementById('global-timer').textContent = `${gm}:${gs<10?'0'+gs:gs}`;
+
+        const qm = Math.floor(state.questionTime / 60);
+        const qs = state.questionTime % 60;
+        const qtEl = document.getElementById('question-timer');
+        qtEl.textContent = `${qm}:${qs<10?'0'+qs:qs}`;
+
+        if(state.questionTime <= 10) {
+            qtEl.classList.add('time-critical');
+        }
+    }
+
+    function handleNext() {
+        // Save current answer
+        const q = state.activeSet[state.currentIndex];
+        let val = null;
+
+        if(q.type === 'mcq') {
+            if(state.tempAnswer !== undefined) {
+                val = state.tempAnswer;
+                delete state.tempAnswer;
+            }
+        } else {
+            const input = document.getElementById('shortAnswer');
+            if(input) val = input.value.trim();
+        }
+
+        state.answers[state.currentIndex] = val;
+        loadQuestion(state.currentIndex + 1);
+    }
+
+    function finishExam() {
+        clearInterval(state.timerInterval);
+        document.getElementById('exam-ui').style.display = 'none';
+        document.getElementById('report-screen').style.display = 'flex';
+        generateReport();
+    }
+
+    // ==========================================
+    // REPORT GENERATION
+    // ==========================================
+
+    function generateReport() {
+        let score = 0;
+        let categories = {};
+        let tableRows = "";
+
+        state.activeSet.forEach((q, i) => {
+            // Track Categories
+            if(!categories[q.cat]) categories[q.cat] = { total: 0, correct: 0 };
+            categories[q.cat].total++;
+
+            let ans = state.answers[i];
+            let isCorrect = false;
+            let displayCorrect = "";
+            let displayUser = (ans === null || ans === undefined || ans === "") ? "(No Answer)" : ans;
+
+            // Grading Logic
+            if(q.type === 'mcq') {
+                isCorrect = (ans === q.correct);
+                displayCorrect = q.options[q.correct];
+                if(typeof ans === 'number') displayUser = q.options[ans];
+            } else {
+                displayCorrect = q.correct[0]; // Show primary acceptable answer
+                if(ans) {
+                    let cleanAns = ans.toLowerCase().trim();
+                    isCorrect = q.correct.some(c => cleanAns === c.toLowerCase() || cleanAns.includes(c.toLowerCase()));
+                }
+            }
+
+            if(isCorrect) {
+                score++;
+                categories[q.cat].correct++;
+            }
+
+            // Build Table Row
+            tableRows += `
+                <tr class="${isCorrect ? 'row-correct' : 'row-incorrect'}">
+                    <td>${i + 1}</td>
+                    <td>${q.cat}</td>
+                    <td>${displayUser}</td>
+                    <td>${displayCorrect}</td>
+                    <td style="text-align:center;">${isCorrect ? '✅' : '❌'}</td>
+                </tr>
+            `;
+        });
+
+        // Determine Strengths and Weaknesses
+        let strengthsHtml = "";
+        let weaknessesHtml = "";
+
+        for (const [cat, data] of Object.entries(categories)) {
+            let percentage = (data.correct / data.total) * 100;
+            let statText = `<li>${cat} (${Math.round(percentage)}%)</li>`;
+            
+            if(percentage >= 70) {
+                strengthsHtml += statText;
+            } else if (percentage < 50) {
+                weaknessesHtml += statText;
+            }
+        }
+
+        if(!strengthsHtml) strengthsHtml = "<li>Need consistent review across all topics.</li>";
+        if(!weaknessesHtml) weaknessesHtml = "<li>Excellent mastery across all assessed areas!</li>";
+
+        const reportContent = `
+            <div class="report-header">
+                <h1 style="color:var(--space-blue); margin-bottom:5px;">Post-Exam Grading Report</h1>
+                <h3 style="margin-top:0; color:#555;">${state.studentName} | ID: ${state.studentID}</h3>
+            </div>
+            
+            <div class="score-display">
+                ${score} <span style="font-size:2rem; color:#757575;">/ ${state.activeSet.length}</span>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="feedback-card">
+                    <h3>Strengths (จุดแข็ง)</h3>
+                    <ul class="strength-list">${strengthsHtml}</ul>
+                </div>
+                <div class="feedback-card">
+                    <h3>Areas for Improvement (สิ่งที่ต้องพัฒนา)</h3>
+                    <ul class="weakness-list">${weaknessesHtml}</ul>
+                </div>
+            </div>
+
+            <h3 style="color:var(--space-blue);">Detailed Question Breakdown</h3>
+            <table class="detail-table">
+                <tr><th>Q#</th><th>Topic</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr>
+                ${tableRows}
+            </table>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="downloadWordDoc()">Download Official Report (.doc)</button>
+            </div>
+        `;
+
+        document.getElementById('report-screen').innerHTML = reportContent;
+    }
+
+    function downloadWordDoc() {
+        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Grading Report</title></head><body>";
+        const footer = "</body></html>";
+        
+        // Clone the report and remove the download button to prevent it from showing in the doc
+        const reportClone = document.getElementById('report-screen').cloneNode(true);
+        const btn = reportClone.querySelector('button');
+        if(btn) btn.remove();
+
+        const html = header + reportClone.innerHTML + footer;
+        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Grading_Report_${state.studentID}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+</script>
+</body>
+</html>
